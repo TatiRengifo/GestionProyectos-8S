@@ -72,13 +72,92 @@ flowchart LR
 
 ```text
 GestionProyectos-8S/
-├── README.md                                                  # Portada ejecutiva e índice maestro del proyecto
-└── DOCUMENTOS_GESTION_PROYECTOS/
-    ├── 01_Acta_de_Constitucion.md                             # Project Charter oficial
-    ├── 02_EDT_y_Alcance.md                                    # Stakeholders, Poder/Interés, Backlog, EDT, Diccionario y RACI
-    ├── 03_Estimacion_y_Costos.md                              # Story Points, PERT, Recursos, BOM y Presupuesto BAC
-    ├── 04_Cronograma.md                                       # Sprints, Dependencias PDM, Ruta Crítica, Gantt y Curva PV
-    ├── 05_Plan_Gestion_de_Riesgos.md                          # 16 Riesgos, Matriz P×I, VME y Reserva de Contingencia
-    ├── 06_Plan_de_Calidad.md                                  # KPIs metrológicos/ISO 25010, QA/QC, Pruebas y CoQ
-    └── 07_Seguimiento_Semanal_EVM.md                          # Control semanal S01–S11, Curvas S y Pronósticos EVM
+├── README.md                                                  # Portada ejecutiva PMI + guía rápida de la plataforma
+├── DOCUMENTOS_GESTION_PROYECTOS/                              # Suite metodológica oficial PMI / Scrum (01..07)
+│   ├── 01_Acta_de_Constitucion.md                             # Project Charter oficial
+│   ├── 02_EDT_y_Alcance.md                                    # Stakeholders, Poder/Interés, Backlog, EDT, Diccionario y RACI
+│   ├── 03_Estimacion_y_Costos.md                              # Story Points, PERT, Recursos, BOM y Presupuesto BAC
+│   ├── 04_Cronograma.md                                       # Sprints, Dependencias PDM, Ruta Crítica, Gantt y Curva PV
+│   ├── 05_Plan_Gestion_de_Riesgos.md                          # 16 Riesgos, Matriz P×I, VME y Reserva de Contingencia
+│   ├── 06_Plan_de_Calidad.md                                  # KPIs metrológicos/ISO 25010, QA/QC, Pruebas y CoQ
+│   └── 07_Seguimiento_Semanal_EVM.md                          # Control semanal S01–S11, Curvas S y Pronósticos EVM
+├── contracts/
+│   └── schemas.md                                             # Contrato maestro de esquemas JSON, tópicos MQTT y puertos (R05)
+├── firmware/                                                  # Firmware C++ PlatformIO (ESP32 DevKit V1) + pines y seguridad (R01/R13)
+├── simulator/                                                 # Gemelo Digital interactivo ESP32 + búfer LittleFS (puerto 8002)
+├── ai-service/                                                # Dataset reproducible, entrenamiento ML (Acc 94,49%) y API (puerto 8001)
+├── backend/                                                   # FastAPI IoT, SQLite WAL/PostgreSQL, MQTT, WS, alertas y CSV (puerto 8000)
+├── frontend/                                                  # Dashboard industrial React 18 + TS + Tailwind + Recharts (puerto 5173)
+├── mosquitto/                                                 # Configuración del broker Eclipse Mosquitto 2.x (puerto 1883)
+├── tests/                                                     # Suite integral E2E (CP-01..CP-12 · MQ-01..MQ-09) y REPORT.md
+├── docs/                                                      # Paquete EDT 6.2: Manuales de Arquitectura, Instalación y Usuario
+├── docker-compose.yml                                         # Orquestación completa de contenedores (100% software libre, M09)
+├── start_dev.ps1                                              # Arranque y parada nativa en Windows PowerShell
+└── start_dev.sh                                               # Arranque y parada nativa en Linux / macOS
 ```
+
+---
+
+## 7. Plataforma Ciberfísica: Arquitectura, Arranque Rápido y Manuales (`EDT 1–6`)
+
+### 7.1 Resumen de Arquitectura Técnica (SCADA MQTT 3-Sensores Reales + Gemelo Digital)
+
+```mermaid
+flowchart LR
+    EDGE["WeMos D1 R32 (ESP32)<br/>(firmware/ · mqtt_test_publisher.py)<br/>DS18B20 · ADXL345 XYZ · HALL RPM"] -- "MQTT :1883 (motores/motor_01/#)" --> BROKER["Broker MQTT<br/>(mosquitto/ :1883)<br/>Mosquitto / Local 3.1.1"]
+    BROKER <--> BE["Backend Core SCADA<br/>(backend/ :8000)<br/>Remoción 1g + FFT · Eventos · CSV"]
+    BE <--> AI["Servicio IA 3-Sensores<br/>(ai-service/ :8001)<br/>RandomForest · Acc 97,16% · < 36ms"]
+    BE -- "WebSocket < 2s" --> UI["Dashboard Industrial Web<br/>(frontend/ :5173)<br/>Triaxial · 0 RPM vs Sin Red · Salud"]
+```
+
+| Servicio | Puerto | URL Local | Descripción |
+| :--- | :---: | :--- | :--- |
+| **Broker MQTT** | `1883` | `mqtt://0.0.0.0:1883` | Eclipse Mosquitto en Docker o `mosquitto/local_mqtt_broker.py` en ejecución nativa (`motores/motor_01/#`). |
+| **Frontend Dashboard** | `5173` | `http://localhost:5173` | Monitoreo MQTT en vivo (`DS18B20`, `ADXL345` triaxial + FFT, `HALL` pulsos), distinción `0 RPM` vs. sin red, eventos y CSV. |
+| **Backend Core SCADA** | `8000` | `http://localhost:8000/docs` | Suscripción `motores/+/#`, eliminación de gravedad `1g`, FFT, bitácora `/api/v1/events`, alertas anti-spam y WebSockets. |
+| **AI Service (3-Sensores)** | `8001` | `http://localhost:8001/docs` | `IsolationForest` + `RandomForestClassifier` validado sin `current_a` (`97,16 %` accuracy, `F1 = 0,9718`) y regla anti-fabricación. |
+| **Simulator / Test Tools** | `8002` | `http://localhost:8002/docs` | En *standby* por defecto (`SIMULATOR_AUTO_PUBLISH=false`) + publicador CLI `python -m simulator.mqtt_test_publisher`. |
+
+### 7.2 Arranque Rápido (*Quick Start*)
+
+**Opción A — Ejecución Nativa en Windows PowerShell (sin requerir Docker ni Mosquitto global):**
+```powershell
+# Levanta Broker MQTT (:1883), AI (:8001), Backend limpio sin seed (:8000), Simulator standby (:8002) y UI (:5173)
+powershell -ExecutionPolicy Bypass -File .\start_dev.ps1 -ResetDb
+
+# Publicar escenarios reales de prueba MQTT antes de conectar la ESP32 física
+python -m simulator.mqtt_test_publisher --scenario normal --host localhost --port 1883
+python -m simulator.mqtt_test_publisher --scenario bloque_fft --freq-hz 29.17
+
+# Verificar estado / Detener toda la plataforma
+powershell -ExecutionPolicy Bypass -File .\start_dev.ps1 status
+powershell -ExecutionPolicy Bypass -File .\start_dev.ps1 -Stop
+```
+
+**Opción B — Ejecución Nativa en Linux / macOS:**
+```bash
+chmod +x ./start_dev.sh && ./start_dev.sh --reset-db
+# Para detener: ./start_dev.sh stop
+```
+
+**Opción C — Contenedores con Docker Compose:**
+```bash
+docker compose up --build -d
+# Para detener: docker compose down
+```
+
+**Ejecución de Suites E2E (Sensores Reales MQTT + Matriz `CP-01..CP-12` y `MQ-01..MQ-09`):**
+```powershell
+python -m pytest tests/ -v
+```
+
+### 7.3 Documentación Técnica, Contratos y Reporte de Calidad (`Paquete 6.2 + Fase 3`)
+
+- 📘 [**Índice de Manuales Técnicos (`docs/README.md`)**](./docs/README.md)
+- 🏗️ [**01. Manual de Arquitectura del Sistema**](./docs/01_Manual_de_Arquitectura.md) — Diagramas de componentes y secuencia, modelo de BD, tópicos MQTT y contratos REST.
+- ⚙️ [**02. Guía de Instalación, Despliegue y Ejecución**](./docs/02_Guia_de_Instalacion_y_Ejecucion.md) — Paso a paso Docker/nativo, variables de entorno, entrenamiento IA, PlatformIO y *troubleshooting*.
+- 🖥️ [**03. Manual de Operación del Usuario y Guion Hito 5**](./docs/03_Manual_de_Usuario.md) — Uso de las 4 vistas del Dashboard, consola de pruebas, protocolo de seguridad `R13` y guion de sustentación.
+- 📡 [**04. Integración Real MQTT con ESP32 (`WeMos D1 R32`)**](./docs/04_Integracion_MQTT_ESP32.md) — Payloads `DS18B20`/`ADXL345`/`HALL`, remoción de gravedad `1g`, pruebas con `mqtt_test_publisher.py`, conexión física e inventario de archivos.
+- 📜 [**Contratos de Esquemas y Puertos (`contracts/schemas.md`)**](./contracts/schemas.md) — Especificación maestra de payloads JSON, tópicos MQTT, unidades y códigos HTTP (`R05`).
+- 🔌 [**Esquema de Pines GPIO y Seguridad Eléctrica (`firmware/PINOUT_AND_SAFETY.md`)**](./firmware/PINOUT_AND_SAFETY.md) — Cableado `WeMos D1 R32` a `3,3 V` y protecciones físicas (`R01`/`R13`).
+- ✅ [**Reporte de Verificación Integral QA/QC (`tests/REPORT.md`)**](./tests/REPORT.md) — Resultados empíricos E2E (`77/77` tests: `CP-01..12`, `MQ-01..09` y pipeline MQTT real) con evidencia visual en navegador.

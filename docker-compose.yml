@@ -1,0 +1,154 @@
+# =============================================================================
+# Orquestación Integral Docker Compose — PI2-GP-2026-8S
+# Sistema IoT Inteligente para el Monitoreo y Mantenimiento Predictivo de Motores
+# Servicios: mosquitto (:1883), ai-service (:8001), backend (:8000),
+#            simulator (:8002), frontend (:5173)
+# Restricción M09: 100% componentes libres / código abierto
+# =============================================================================
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: iot-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -t '$$SYS/broker/version' -C 1 -i healthcheck -W 3 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - iot_motors_net
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: iot-ai-service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      AI_HOST: "0.0.0.0"
+      AI_PORT: "8001"
+      MODEL_PATH: "./artifacts/motor_fault_model.joblib"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - iot_motors_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: iot-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      ai-service:
+        condition: service_healthy
+    environment:
+      BACKEND_HOST: "0.0.0.0"
+      BACKEND_PORT: "8000"
+      DATABASE_URL: "sqlite:///./data/iot_motors.db"
+      AI_SERVICE_URL: "http://ai-service:8001"
+      SIMULATOR_URL: "http://simulator:8002"
+      MQTT_ENABLED: "true"
+      MQTT_HOST: "mosquitto"
+      MQTT_PORT: "1883"
+      NODE_TIMEOUT_SECONDS: "5.0"
+      AUTO_SEED_ON_STARTUP: "${AUTO_SEED_ON_STARTUP:-false}"
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      SMTP_FROM: "${SMTP_FROM:-alertas@iot-motores.local}"
+      ALERT_DEFAULT_RECIPIENT: "${ALERT_DEFAULT_RECIPIENT:-mantenimiento@planta.local}"
+    volumes:
+      - backend_data:/app/data
+      - backend_logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - iot_motors_net
+
+  simulator:
+    build:
+      context: ./simulator
+      dockerfile: Dockerfile
+    container_name: iot-simulator
+    restart: unless-stopped
+    ports:
+      - "8002:8002"
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    environment:
+      SIMULATOR_HOST: "0.0.0.0"
+      SIMULATOR_PORT: "8002"
+      BACKEND_URL: "http://backend:8000"
+      MQTT_HOST: "mosquitto"
+      MQTT_PORT: "1883"
+      MOTOR_ID: "motor_01"
+      PUBLISH_INTERVAL_SEC: "1.0"
+      SIMULATOR_AUTO_PUBLISH: "${SIMULATOR_AUTO_PUBLISH:-false}"
+    volumes:
+      - simulator_buffer:/app/simulator/buffer
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - iot_motors_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: "${VITE_API_URL:-http://localhost:8000}"
+        VITE_WS_URL: "${VITE_WS_URL:-ws://localhost:8000/ws/telemetry}"
+        VITE_SIMULATOR_URL: "${VITE_SIMULATOR_URL:-http://localhost:8002}"
+    container_name: iot-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+      simulator:
+        condition: service_healthy
+    networks:
+      - iot_motors_net
+
+networks:
+  iot_motors_net:
+    driver: bridge
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
+  backend_data:
+  backend_logs:
+  simulator_buffer:
