@@ -1,0 +1,988 @@
+{
+  "schema_version": "2.0",
+  "generated_at_utc": "2026-12-09T01:24:33Z",
+  "seed": 42,
+  "validated": true,
+  "primary_model_mode": "3_sensors_mqtt",
+  "supported_modes": [
+    "3_sensors_mqtt",
+    "4_sensors_full"
+  ],
+  "required_sensors_3vars": [
+    "temperature_c",
+    "vibration_dynamic",
+    "rpm"
+  ],
+  "training_duration_seconds": 17.43,
+  "selected_model_name": "RandomForestClassifier",
+  "accuracy": 0.9716,
+  "f1_macro": 0.9718,
+  "false_alarm_rate_fpr": 0.0531,
+  "test_accuracy": 0.9716,
+  "test_f1_macro": 0.9718,
+  "quality_gates": {
+    "validated": true,
+    "MQ_04_accuracy_min_0_88": true,
+    "MQ_05_f1_macro_min_0_85": true,
+    "HU_04_beats_static_threshold_f1": true,
+    "HU_04_lower_false_alarm_rate": true,
+    "zero_data_leakage": true,
+    "anomaly_detector_fitted_on_normal_train_only": true
+  },
+  "anomaly_detector": {
+    "algorithm": "IsolationForest",
+    "fitted_on": "normal_train_split_only",
+    "normal_train_samples": 525,
+    "test_binary_accuracy": 0.7584,
+    "test_anomaly_f1": 0.8234,
+    "test_anomaly_precision": 0.9906,
+    "test_anomaly_recall": 0.7044,
+    "test_false_alarm_rate_fpr": 0.0265
+  },
+  "dataset": {
+    "total_samples": 3750,
+    "samples_per_class": 750,
+    "class_names": [
+      "normal",
+      "desbalance",
+      "sobrecalentamiento",
+      "sobrecarga",
+      "desgaste_rodamiento"
+    ],
+    "class_counts": {
+      "normal": 750,
+      "desbalance": 750,
+      "sobrecalentamiento": 750,
+      "sobrecarga": 750,
+      "desgaste_rodamiento": 750
+    },
+    "feature_count": 20,
+    "feature_names": [
+      "temperature_c",
+      "vibration_mms",
+      "vibration_g",
+      "vibration_std_g",
+      "vibration_peak_g",
+      "vibration_crest_factor",
+      "vibration_kurtosis",
+      "vib_dyn_x_g",
+      "vib_dyn_y_g",
+      "vib_dyn_z_g",
+      "radial_vibration_ratio",
+      "axial_to_radial_ratio",
+      "impulsiveness_index",
+      "rpm",
+      "slip_ratio",
+      "speed_deviation_ratio",
+      "temp_per_rpm_ratio",
+      "vib_per_rpm_ratio",
+      "slip_vibration_load_index",
+      "freq_to_shaft_ratio"
+    ],
+    "feature_names_4vars": [
+      "temperature_c",
+      "vibration_mms",
+      "vibration_g",
+      "vibration_std_g",
+      "vibration_peak_g",
+      "vibration_crest_factor",
+      "vibration_kurtosis",
+      "vib_dyn_x_g",
+      "vib_dyn_y_g",
+      "vib_dyn_z_g",
+      "radial_vibration_ratio",
+      "axial_to_radial_ratio",
+      "impulsiveness_index",
+      "rpm",
+      "slip_ratio",
+      "speed_deviation_ratio",
+      "temp_per_rpm_ratio",
+      "vib_per_rpm_ratio",
+      "slip_vibration_load_index",
+      "freq_to_shaft_ratio",
+      "current_a",
+      "thermal_per_amp",
+      "electromechanical_load_proxy"
+    ]
+  },
+  "splits": {
+    "strategy": "stratified_train_val_test_before_scaling",
+    "scaler_fitted_on": "train_only",
+    "train_size": 2625,
+    "val_size": 562,
+    "test_size": 563,
+    "train_class_counts": {
+      "normal": 525,
+      "desbalance": 525,
+      "sobrecalentamiento": 525,
+      "sobrecarga": 525,
+      "desgaste_rodamiento": 525
+    },
+    "val_class_counts": {
+      "normal": 112,
+      "desbalance": 113,
+      "sobrecalentamiento": 112,
+      "sobrecarga": 112,
+      "desgaste_rodamiento": 113
+    },
+    "test_class_counts": {
+      "normal": 113,
+      "desbalance": 112,
+      "sobrecalentamiento": 113,
+      "sobrecarga": 113,
+      "desgaste_rodamiento": 112
+    }
+  },
+  "models": {
+    "RandomForestClassifier": {
+      "val": {
+        "accuracy": 0.9609,
+        "f1_macro": 0.9607,
+        "precision_macro": 0.9609,
+        "recall_macro": 0.9608,
+        "false_alarm_rate_fpr": 0.0714,
+        "false_alarms_count": 8,
+        "normal_support": 112,
+        "fault_detection_recall": 0.9867,
+        "confusion_matrix": [
+          [
+            104,
+            3,
+            2,
+            3,
+            0
+          ],
+          [
+            2,
+            110,
+            0,
+            0,
+            1
+          ],
+          [
+            4,
+            0,
+            105,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            110,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            0,
+            111
+          ]
+        ],
+        "per_class": {
+          "normal": {
+            "label": "Operación Normal",
+            "precision": 0.9455,
+            "recall": 0.9286,
+            "f1_score": 0.9369,
+            "support": 112
+          },
+          "desbalance": {
+            "label": "Desbalance Mecánico",
+            "precision": 0.9565,
+            "recall": 0.9735,
+            "f1_score": 0.9649,
+            "support": 113
+          },
+          "sobrecalentamiento": {
+            "label": "Sobrecalentamiento Térmico",
+            "precision": 0.9633,
+            "recall": 0.9375,
+            "f1_score": 0.9502,
+            "support": 112
+          },
+          "sobrecarga": {
+            "label": "Sobrecarga Eléctrica / Mecánica",
+            "precision": 0.9483,
+            "recall": 0.9821,
+            "f1_score": 0.9649,
+            "support": 112
+          },
+          "desgaste_rodamiento": {
+            "label": "Desgaste de Rodamiento",
+            "precision": 0.9911,
+            "recall": 0.9823,
+            "f1_score": 0.9867,
+            "support": 113
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9716,
+        "f1_macro": 0.9718,
+        "precision_macro": 0.9722,
+        "recall_macro": 0.9717,
+        "false_alarm_rate_fpr": 0.0531,
+        "false_alarms_count": 6,
+        "normal_support": 113,
+        "fault_detection_recall": 0.9889,
+        "confusion_matrix": [
+          [
+            107,
+            0,
+            6,
+            0,
+            0
+          ],
+          [
+            0,
+            112,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            109,
+            1,
+            0
+          ],
+          [
+            2,
+            0,
+            3,
+            108,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            111
+          ]
+        ],
+        "per_class": {
+          "normal": {
+            "label": "Operación Normal",
+            "precision": 0.9554,
+            "recall": 0.9469,
+            "f1_score": 0.9511,
+            "support": 113
+          },
+          "desbalance": {
+            "label": "Desbalance Mecánico",
+            "precision": 0.9912,
+            "recall": 1.0,
+            "f1_score": 0.9956,
+            "support": 112
+          },
+          "sobrecalentamiento": {
+            "label": "Sobrecalentamiento Térmico",
+            "precision": 0.9237,
+            "recall": 0.9646,
+            "f1_score": 0.9437,
+            "support": 113
+          },
+          "sobrecarga": {
+            "label": "Sobrecarga Eléctrica / Mecánica",
+            "precision": 0.9908,
+            "recall": 0.9558,
+            "f1_score": 0.973,
+            "support": 113
+          },
+          "desgaste_rodamiento": {
+            "label": "Desgaste de Rodamiento",
+            "precision": 1.0,
+            "recall": 0.9911,
+            "f1_score": 0.9955,
+            "support": 112
+          }
+        }
+      }
+    },
+    "GradientBoostingClassifier": {
+      "val": {
+        "accuracy": 0.9644,
+        "f1_macro": 0.9643,
+        "precision_macro": 0.9647,
+        "recall_macro": 0.9644,
+        "false_alarm_rate_fpr": 0.0536,
+        "false_alarms_count": 6,
+        "normal_support": 112,
+        "fault_detection_recall": 0.9889,
+        "confusion_matrix": [
+          [
+            106,
+            2,
+            2,
+            2,
+            0
+          ],
+          [
+            2,
+            110,
+            0,
+            0,
+            1
+          ],
+          [
+            3,
+            0,
+            105,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            111,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            110
+          ]
+        ],
+        "per_class": {
+          "normal": {
+            "label": "Operación Normal",
+            "precision": 0.955,
+            "recall": 0.9464,
+            "f1_score": 0.9507,
+            "support": 112
+          },
+          "desbalance": {
+            "label": "Desbalance Mecánico",
+            "precision": 0.9565,
+            "recall": 0.9735,
+            "f1_score": 0.9649,
+            "support": 113
+          },
+          "sobrecalentamiento": {
+            "label": "Sobrecalentamiento Térmico",
+            "precision": 0.9722,
+            "recall": 0.9375,
+            "f1_score": 0.9545,
+            "support": 112
+          },
+          "sobrecarga": {
+            "label": "Sobrecarga Eléctrica / Mecánica",
+            "precision": 0.9487,
+            "recall": 0.9911,
+            "f1_score": 0.9694,
+            "support": 112
+          },
+          "desgaste_rodamiento": {
+            "label": "Desgaste de Rodamiento",
+            "precision": 0.991,
+            "recall": 0.9735,
+            "f1_score": 0.9821,
+            "support": 113
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.9663,
+        "f1_macro": 0.9664,
+        "precision_macro": 0.9667,
+        "recall_macro": 0.9663,
+        "false_alarm_rate_fpr": 0.0442,
+        "false_alarms_count": 5,
+        "normal_support": 113,
+        "fault_detection_recall": 0.9933,
+        "confusion_matrix": [
+          [
+            108,
+            0,
+            4,
+            0,
+            1
+          ],
+          [
+            1,
+            110,
+            0,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            109,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            109,
+            0
+          ],
+          [
+            0,
+            4,
+            0,
+            0,
+            108
+          ]
+        ],
+        "per_class": {
+          "normal": {
+            "label": "Operación Normal",
+            "precision": 0.973,
+            "recall": 0.9558,
+            "f1_score": 0.9643,
+            "support": 113
+          },
+          "desbalance": {
+            "label": "Desbalance Mecánico",
+            "precision": 0.9649,
+            "recall": 0.9821,
+            "f1_score": 0.9735,
+            "support": 112
+          },
+          "sobrecalentamiento": {
+            "label": "Sobrecalentamiento Térmico",
+            "precision": 0.9316,
+            "recall": 0.9646,
+            "f1_score": 0.9478,
+            "support": 113
+          },
+          "sobrecarga": {
+            "label": "Sobrecarga Eléctrica / Mecánica",
+            "precision": 0.982,
+            "recall": 0.9646,
+            "f1_score": 0.9732,
+            "support": 113
+          },
+          "desgaste_rodamiento": {
+            "label": "Desgaste de Rodamiento",
+            "precision": 0.9818,
+            "recall": 0.9643,
+            "f1_score": 0.973,
+            "support": 112
+          }
+        }
+      }
+    },
+    "StaticThresholdBaseline": {
+      "val": {
+        "accuracy": 0.6477,
+        "f1_macro": 0.6307,
+        "precision_macro": 0.6572,
+        "recall_macro": 0.6488,
+        "false_alarm_rate_fpr": 0.125,
+        "false_alarms_count": 14,
+        "normal_support": 112,
+        "fault_detection_recall": 0.9022,
+        "confusion_matrix": [
+          [
+            98,
+            0,
+            7,
+            0,
+            7
+          ],
+          [
+            12,
+            39,
+            2,
+            0,
+            60
+          ],
+          [
+            0,
+            0,
+            112,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            23,
+            81,
+            1
+          ],
+          [
+            25,
+            24,
+            30,
+            0,
+            34
+          ]
+        ],
+        "per_class": {
+          "normal": {
+            "label": "Operación Normal",
+            "precision": 0.6901,
+            "recall": 0.875,
+            "f1_score": 0.7717,
+            "support": 112
+          },
+          "desbalance": {
+            "label": "Desbalance Mecánico",
+            "precision": 0.619,
+            "recall": 0.3451,
+            "f1_score": 0.4432,
+            "support": 113
+          },
+          "sobrecalentamiento": {
+            "label": "Sobrecalentamiento Térmico",
+            "precision": 0.6437,
+            "recall": 1.0,
+            "f1_score": 0.7832,
+            "support": 112
+          },
+          "sobrecarga": {
+            "label": "Sobrecarga Eléctrica / Mecánica",
+            "precision": 1.0,
+            "recall": 0.7232,
+            "f1_score": 0.8394,
+            "support": 112
+          },
+          "desgaste_rodamiento": {
+            "label": "Desgaste de Rodamiento",
+            "precision": 0.3333,
+            "recall": 0.3009,
+            "f1_score": 0.3163,
+            "support": 113
+          }
+        }
+      },
+      "test": {
+        "accuracy": 0.6536,
+        "f1_macro": 0.6384,
+        "precision_macro": 0.6682,
+        "recall_macro": 0.6525,
+        "false_alarm_rate_fpr": 0.1593,
+        "false_alarms_count": 18,
+        "normal_support": 113,
+        "fault_detection_recall": 0.9,
+        "confusion_matrix": [
+          [
+            95,
+            0,
+            9,
+            0,
+            9
+          ],
+          [
+            8,
+            43,
+            1,
+            0,
+            60
+          ],
+          [
+            1,
+            0,
+            112,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            16,
+            86,
+            1
+          ],
+          [
+            26,
+            18,
+            36,
+            0,
+            32
+          ]
+        ],
+        "per_class": {
+          "normal": {
+            "label": "Operación Normal",
+            "precision": 0.6786,
+            "recall": 0.8407,
+            "f1_score": 0.751,
+            "support": 113
+          },
+          "desbalance": {
+            "label": "Desbalance Mecánico",
+            "precision": 0.7049,
+            "recall": 0.3839,
+            "f1_score": 0.4971,
+            "support": 112
+          },
+          "sobrecalentamiento": {
+            "label": "Sobrecalentamiento Térmico",
+            "precision": 0.6437,
+            "recall": 0.9912,
+            "f1_score": 0.7805,
+            "support": 113
+          },
+          "sobrecarga": {
+            "label": "Sobrecarga Eléctrica / Mecánica",
+            "precision": 1.0,
+            "recall": 0.7611,
+            "f1_score": 0.8643,
+            "support": 113
+          },
+          "desgaste_rodamiento": {
+            "label": "Desgaste de Rodamiento",
+            "precision": 0.3137,
+            "recall": 0.2857,
+            "f1_score": 0.2991,
+            "support": 112
+          }
+        }
+      }
+    }
+  },
+  "compatibility_4_sensors": {
+    "model_name": "RandomForestClassifier",
+    "validated": true,
+    "val_accuracy": 0.9644,
+    "val_f1_macro": 0.9642,
+    "test_accuracy": 0.9805,
+    "test_f1_macro": 0.9806,
+    "false_alarm_rate_fpr": 0.0531
+  },
+  "comparison_vs_static_baseline": {
+    "accuracy_gain": 0.318,
+    "f1_macro_gain": 0.3334,
+    "recall_macro_gain": 0.3192,
+    "fault_recall_gain": 0.0889,
+    "false_alarm_rate_reduction": 0.1062
+  },
+  "selected_model_val_metrics": {
+    "accuracy": 0.9609,
+    "f1_macro": 0.9607,
+    "precision_macro": 0.9609,
+    "recall_macro": 0.9608,
+    "false_alarm_rate_fpr": 0.0714,
+    "false_alarms_count": 8,
+    "normal_support": 112,
+    "fault_detection_recall": 0.9867,
+    "confusion_matrix": [
+      [
+        104,
+        3,
+        2,
+        3,
+        0
+      ],
+      [
+        2,
+        110,
+        0,
+        0,
+        1
+      ],
+      [
+        4,
+        0,
+        105,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        110,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        111
+      ]
+    ],
+    "per_class": {
+      "normal": {
+        "label": "Operación Normal",
+        "precision": 0.9455,
+        "recall": 0.9286,
+        "f1_score": 0.9369,
+        "support": 112
+      },
+      "desbalance": {
+        "label": "Desbalance Mecánico",
+        "precision": 0.9565,
+        "recall": 0.9735,
+        "f1_score": 0.9649,
+        "support": 113
+      },
+      "sobrecalentamiento": {
+        "label": "Sobrecalentamiento Térmico",
+        "precision": 0.9633,
+        "recall": 0.9375,
+        "f1_score": 0.9502,
+        "support": 112
+      },
+      "sobrecarga": {
+        "label": "Sobrecarga Eléctrica / Mecánica",
+        "precision": 0.9483,
+        "recall": 0.9821,
+        "f1_score": 0.9649,
+        "support": 112
+      },
+      "desgaste_rodamiento": {
+        "label": "Desgaste de Rodamiento",
+        "precision": 0.9911,
+        "recall": 0.9823,
+        "f1_score": 0.9867,
+        "support": 113
+      }
+    }
+  },
+  "selected_model_test_metrics": {
+    "accuracy": 0.9716,
+    "f1_macro": 0.9718,
+    "precision_macro": 0.9722,
+    "recall_macro": 0.9717,
+    "false_alarm_rate_fpr": 0.0531,
+    "false_alarms_count": 6,
+    "normal_support": 113,
+    "fault_detection_recall": 0.9889,
+    "confusion_matrix": [
+      [
+        107,
+        0,
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        112,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        109,
+        1,
+        0
+      ],
+      [
+        2,
+        0,
+        3,
+        108,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        111
+      ]
+    ],
+    "per_class": {
+      "normal": {
+        "label": "Operación Normal",
+        "precision": 0.9554,
+        "recall": 0.9469,
+        "f1_score": 0.9511,
+        "support": 113
+      },
+      "desbalance": {
+        "label": "Desbalance Mecánico",
+        "precision": 0.9912,
+        "recall": 1.0,
+        "f1_score": 0.9956,
+        "support": 112
+      },
+      "sobrecalentamiento": {
+        "label": "Sobrecalentamiento Térmico",
+        "precision": 0.9237,
+        "recall": 0.9646,
+        "f1_score": 0.9437,
+        "support": 113
+      },
+      "sobrecarga": {
+        "label": "Sobrecarga Eléctrica / Mecánica",
+        "precision": 0.9908,
+        "recall": 0.9558,
+        "f1_score": 0.973,
+        "support": 113
+      },
+      "desgaste_rodamiento": {
+        "label": "Desgaste de Rodamiento",
+        "precision": 1.0,
+        "recall": 0.9911,
+        "f1_score": 0.9955,
+        "support": 112
+      }
+    }
+  },
+  "confusion_matrix": [
+    [
+      107,
+      0,
+      6,
+      0,
+      0
+    ],
+    [
+      0,
+      112,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      0,
+      109,
+      1,
+      0
+    ],
+    [
+      2,
+      0,
+      3,
+      108,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      111
+    ]
+  ],
+  "per_class_metrics": {
+    "normal": {
+      "label": "Operación Normal",
+      "precision": 0.9554,
+      "recall": 0.9469,
+      "f1_score": 0.9511,
+      "support": 113
+    },
+    "desbalance": {
+      "label": "Desbalance Mecánico",
+      "precision": 0.9912,
+      "recall": 1.0,
+      "f1_score": 0.9956,
+      "support": 112
+    },
+    "sobrecalentamiento": {
+      "label": "Sobrecalentamiento Térmico",
+      "precision": 0.9237,
+      "recall": 0.9646,
+      "f1_score": 0.9437,
+      "support": 113
+    },
+    "sobrecarga": {
+      "label": "Sobrecarga Eléctrica / Mecánica",
+      "precision": 0.9908,
+      "recall": 0.9558,
+      "f1_score": 0.973,
+      "support": 113
+    },
+    "desgaste_rodamiento": {
+      "label": "Desgaste de Rodamiento",
+      "precision": 1.0,
+      "recall": 0.9911,
+      "f1_score": 0.9955,
+      "support": 112
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "temp_per_rpm_ratio",
+      "importance": 0.11263
+    },
+    {
+      "feature": "temperature_c",
+      "importance": 0.08281
+    },
+    {
+      "feature": "freq_to_shaft_ratio",
+      "importance": 0.07347
+    },
+    {
+      "feature": "speed_deviation_ratio",
+      "importance": 0.07216
+    },
+    {
+      "feature": "slip_ratio",
+      "importance": 0.06968
+    },
+    {
+      "feature": "rpm",
+      "importance": 0.06857
+    },
+    {
+      "feature": "impulsiveness_index",
+      "importance": 0.05641
+    },
+    {
+      "feature": "vibration_crest_factor",
+      "importance": 0.04734
+    },
+    {
+      "feature": "vibration_g",
+      "importance": 0.04574
+    },
+    {
+      "feature": "axial_to_radial_ratio",
+      "importance": 0.04414
+    },
+    {
+      "feature": "radial_vibration_ratio",
+      "importance": 0.04399
+    },
+    {
+      "feature": "vibration_kurtosis",
+      "importance": 0.04189
+    },
+    {
+      "feature": "vib_dyn_x_g",
+      "importance": 0.04181
+    },
+    {
+      "feature": "vibration_peak_g",
+      "importance": 0.04068
+    },
+    {
+      "feature": "vib_dyn_y_g",
+      "importance": 0.03366
+    },
+    {
+      "feature": "vibration_mms",
+      "importance": 0.02949
+    },
+    {
+      "feature": "vibration_std_g",
+      "importance": 0.02842
+    },
+    {
+      "feature": "slip_vibration_load_index",
+      "importance": 0.0272
+    },
+    {
+      "feature": "vib_per_rpm_ratio",
+      "importance": 0.02341
+    },
+    {
+      "feature": "vib_dyn_z_g",
+      "importance": 0.01651
+    }
+  ]
+}
