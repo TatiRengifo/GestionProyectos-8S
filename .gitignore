@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# PlatformIO / ESP32
+firmware/.pio/
+firmware/.vscode/
+
+# Local runtime data, logs, buffers & dev runner state (regenerated deterministically)
+backend/data/*.db
+backend/data/*.db-shm
+backend/data/*.db-wal
+*.db
+*.db-shm
+*.db-wal
+backend/logs/
+simulator/buffer/
+.dev_logs/
+.dev_pids.json
+.tools/
+*.log
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# OS / IDE
+.DS_Store
+Thumbs.db
